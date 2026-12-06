@@ -1,0 +1,30 @@
+name: Monthly security scan
+
+# Checks the site's packages against the published list of known security
+# flaws on the 1st of each month. If anything high or critical turns up, it
+# opens (or updates) an issue labelled "security-scan", which GitHub emails
+# to the repo owner. Dependabot handles day-of alerts and fix PRs separately.
+
+on:
+  schedule:
+    - cron: "0 12 1 * *"   # 1st of the month, 12:00 UTC (7 or 8 AM Toronto)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Audit installed packages
+        run: npm audit --json > audit.json || true
+      - name: Report serious findings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/security-scan.mjs audit.json
