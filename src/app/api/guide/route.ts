@@ -19,6 +19,8 @@ const MODEL = 'anthropic/claude-sonnet-5.5'
 const MAX_USER_TURNS = 30
 const MAX_HISTORY = 24
 const MAX_CHARS = 1500
+const MAX_REPLY_CHARS = 8000
+const MAX_TOTAL_CHARS = 60000
 
 // Best-effort per-IP limit; each server instance keeps its own count.
 const WINDOW_MS = 10 * 60 * 1000
@@ -70,6 +72,29 @@ export async function POST(req: Request) {
     if (!Array.isArray(messages) || messages.length === 0) throw new Error()
   } catch {
     return new Response('Invalid request.', { status: 400 })
+  }
+
+  // Keep only plain text from user and assistant turns. Anything else the browser
+  // could send (forged system turns, files, oversized replies) never reaches the model.
+  messages = messages
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && Array.isArray(m.parts))
+    .map((m) => ({
+      ...m,
+      parts: m.parts
+        .filter((p) => p && p.type === 'text' && typeof p.text === 'string')
+        .map((p) => ({ type: 'text' as const, text: (p as { text: string }).text })),
+    }))
+    .filter((m) => m.parts.length > 0)
+  if (messages.length === 0 || messages[messages.length - 1].role !== 'user') {
+    return new Response('Invalid request.', { status: 400 })
+  }
+  if (
+    messages.some((m) => m.role === 'assistant' && textOf(m).length > MAX_REPLY_CHARS) ||
+    messages.slice(-MAX_HISTORY).reduce((n, m) => n + textOf(m).length, 0) > MAX_TOTAL_CHARS
+  ) {
+    return new Response('This conversation has reached its length. Please start a new one.', {
+      status: 413,
+    })
   }
 
   const userTurns = messages.filter((m) => m.role === 'user')
