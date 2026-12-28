@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { POLICIES } from "@/components/PolicyPage";
 
 const CONTACT_EMAIL = "hello@darkhorsehealinglodge.com";
 const CONTACT_PHONE = "(613) 608-3048";
@@ -97,7 +98,18 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-gold/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <nav
+          aria-label="Policies"
+          className="mt-12 pt-6 border-t border-gold/10 flex flex-wrap gap-x-6 gap-y-3 text-cream/70 text-xs"
+        >
+          {POLICIES.map((p) => (
+            <Link key={p.href} href={p.href} className="hover:text-gold transition-colors">
+              {p.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="mt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <p className="text-cream/50 text-xs">
             &copy; {year} Dark Horse Healing Lodge. All rights reserved.
           </p>

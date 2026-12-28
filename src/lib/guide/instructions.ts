@@ -22,6 +22,9 @@ const SITE_RULES = `
   payment. There is no online calendar or checkout. Suggest including date and
   times, studio, fire pit or both, type of event, guest count, add-ons and any
   discount that applies.
+- Policies, if asked: /refunds (the same cancellation terms as /book), /privacy,
+  /cookies, /disclaimer, /acceptable-use and /dmca. Point to the page instead of
+  interpreting it.
 - Tours are by request through the same contact options.
 - Every rental needs event or professional liability insurance naming the lodge as
   additional insured; there is $50 off with insurance in place.
